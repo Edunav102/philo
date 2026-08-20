@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT · Philosophy & Logic</title>
+    <!-- Font & minimal reset -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f3f6fc;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0,20,50,0.2);
+            padding: 28px 32px 40px;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #0a1e3c;
+        }
+        .logo span {
+            background: #0a1e3c;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.3px;
+        }
+        .timer-box {
+            background: #eef3fa;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            color: #0a1e3c;
+        }
+        .timer-box i {
+            font-style: normal;
+            background: #0a1e3c;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+        }
+        #timerDisplay {
+            min-width: 70px;
+            text-align: center;
+        }
+        .progress-area {
+            margin: 18px 0 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #2c3e66;
+        }
+        .question-counter {
+            background: #e9edf4;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        .question-box {
+            margin: 16px 0 8px;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #0a1e3c;
+            background: #f8faff;
+            padding: 20px 24px;
+            border-radius: 24px;
+            border-left: 6px solid #2f5b9c;
+        }
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 28px 0 20px;
+        }
+        .option-item {
+            background: #f8faff;
+            border: 1.5px solid #dce3ef;
+            border-radius: 18px;
+            padding: 14px 22px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-item:hover {
+            background: #eef4fe;
+            border-color: #7f9ed0;
+        }
+        .option-item.selected {
+            background: #dce8fc;
+            border-color: #1f4a8a;
+            box-shadow: 0 0 0 2px #b7cef0;
+        }
+        .option-item input[type="radio"] {
+            accent-color: #1f4a8a;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option-label {
+            flex: 1;
+        }
+        .feedback {
+            margin: 8px 0 16px;
+            padding: 16px 22px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 14px;
+            background: #f2f5fa;
+        }
+        .feedback.correct {
+            display: flex;
+            background: #e1f7e8;
+            border-left: 6px solid #1c8b4c;
+            color: #0b4726;
+        }
+        .feedback.wrong {
+            display: flex;
+            background: #fee9e9;
+            border-left: 6px solid #b13a3a;
+            color: #731f1f;
+        }
+        .feedback .fb-icon {
+            font-size: 1.8rem;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 12px;
+            border-top: 1px solid #e9edf4;
+            padding-top: 24px;
+        }
+        .btn {
+            border: none;
+            background: #eef3fa;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1a3055;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #1f4a8a;
+            color: white;
+            box-shadow: 0 4px 8px rgba(26, 67, 133, 0.2);
+        }
+        .btn-primary:hover {
+            background: #14366b;
+            transform: translateY(-2px);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            transform: none;
+            pointer-events: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #b7cae6;
+        }
+        .btn-outline:hover {
+            background: #e9eff8;
+        }
+        .footer-note {
+            margin-top: 20px;
+            text-align: center;
+            color: #5a6f8c;
+            font-size: 0.85rem;
+            border-top: 1px solid #ecf0f6;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .footer-note strong {
+            color: #0a1e3c;
+        }
+        #submitQuizBtn {
+            background: #1a8442;
+            color: white;
+            font-weight: 700;
+            padding: 12px 38px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(26, 132, 66, 0.25);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        #submitQuizBtn:hover {
+            background: #0e6a33;
+            transform: scale(1.02);
+        }
+        .result-stats {
+            background: #f2f7ff;
+            padding: 16px 22px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: 500;
+        }
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            .question-text { font-size: 1.1rem; padding: 16px; }
+            .btn { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <header>
+        <div class="logo"> CBT PRACICE QUESTION · <span>PHILOSOPHY</span></div>
+        <div class="timer-box">
+            ⏱️ <span id="timerDisplay">50:00</span>
+        </div>
+    </header>
+
+    <div class="progress-area">
+        <span class="question-counter" id="qCounter">1 / 275</span>
+        <span id="scoreDisplay" style="background:#e9edf4; padding:4px 18px; border-radius:30px;"> 0 correct</span>
+    </div>
+
+    <div class="question-box">
+        <div class="question-text" id="questionText">Loading question…</div>
+    </div>
+
+    <div class="options-grid" id="optionsContainer"></div>
+
+    <div class="feedback" id="feedbackArea">
+        <span class="fb-icon" id="fbIcon"></span>
+        <span id="fbMessage">Great!</span>
+    </div>
+
+    <div class="action-bar">
+        <div>
+            <button class="btn btn-outline" id="prevBtn" disabled>◀ Previous</button>
+            <button class="btn btn-outline" id="nextBtn">Next ▶</button>
+        </div>
+        <div>
+            <button class="btn btn-primary" id="checkAnswerBtn"> Check answer</button>
+            <button id="submitQuizBtn"> Finish & see results</button>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <span>❤️ Built with love by Ibn Wakeeel · 09125164557</span>
+        <span id="progressPercent">0%</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ==========  DATA  ========== 
+        const questions = [
+            // Module 1 – Unit 1
+            { q: "The term 'philosophy' is etymologically derived from which two Greek words?", options: ["Philo and Sophia", "Philos and Logos", "Phileo and Sophos", "Philia and Sofia"], correct: 0 },
+            { q: "According to Joseph Omoregbe, how many different answers would you likely get if you asked ten different philosophers what philosophy is?", options: ["Five", "Eight", "Ten", "Twelve"], correct: 2 },
+            { q: "Which of the following is NOT a method of doing philosophy according to the document?", options: ["Speculative Method", "Logical Analysis/Analytic Method", "Mathematical Method", "Historical Method"], correct: 2 },
+            { q: "The method of philosophy that focuses on clarifying the meanings of concepts and words is called:", options: ["Speculative Method", "Logical Analysis/Analytic Method", "Prescriptive Method", "Historical Method"], correct: 1 },
+            { q: "According to Sodipo, philosophy is defined as:", options: ["The love of wisdom", "Reflective and critical thinking about the concepts and principles we use to organise our experience", "The study of the nature of reality", "The pursuit of happiness"], correct: 1 },
+            { q: "The prescriptive method in philosophy is concerned with:", options: ["How things actually are", "How things should be done", "The historical evolution of ideas", "Clarifying word meanings"], correct: 1 },
+            { q: "Who declared that the role of philosophy is not to think about the world, but to change it?", options: ["Socrates", "Plato", "Karl Marx", "Aristotle"], correct: 2 },
+            { q: "The method of philosophy that examines the evolution of philosophical ideas over time is called:", options: ["Speculative Method", "Analytic Method", "Prescriptive Method", "Historical Method"], correct: 3 },
+            { q: "According to Omoregbe, philosophy begins when a man reflects on questions arising from:", options: ["Scientific experiments", "Human experience of himself and the world around him", "Mathematical proofs", "Religious scriptures"], correct: 1 },
+            { q: "The nature of philosophy is defined by its _____, _____, and _____ qualities.", options: ["Critical, speculative, and reflective", "Analytical, descriptive, and prescriptive", "Historical, logical, and ethical", "Theoretical, practical, and empirical"], correct: 0 },
+            // Unit 2 
+            { q: "The branch of philosophy that studies the nature of knowledge, truth, and belief is called:", options: ["Metaphysics", "Epistemology", "Ethics", "Logic"], correct: 1 },
+            { q: "The word 'metaphysics' was coined by:", options: ["Aristotle", "Plato", "Andronicus of Rhodes", "Socrates"], correct: 2 },
+            { q: "The branch of philosophy that examines concepts of right and wrong, justice, and moral living is:", options: ["Epistemology", "Metaphysics", "Ethics", "Logic"], correct: 2 },
+            { q: "'Ethos' is a Greek word that means:", options: ["Wisdom", "Knowledge", "Custom or character", "Reason"], correct: 2 },
+            { q: "The study of reasoning and argumentation, enabling individuals to differentiate between valid and invalid arguments is:", options: ["Epistemology", "Metaphysics", "Ethics", "Logic"], correct: 3 },
+            { q: "According to the document, the traditional branches of philosophy are sometimes considered to be how many?", options: ["Three", "Four", "Five", "Six"], correct: 2 },
+            { q: "The branch of philosophy that examines the nature of reality and existence is:", options: ["Epistemology", "Metaphysics", "Ethics", "Aesthetics"], correct: 1 },
+            { q: "'Meta' in metaphysics means:", options: ["Within", "Beyond/After", "Before", "About"], correct: 1 },
+            { q: "The word 'Moral' is derived from the Latin word:", options: ["Mos", "Mores", "Moralis", "Morte"], correct: 0 },
+            { q: "Which branch of philosophy explores the nature of right and wrong, delving into questions about morality and justice?", options: ["Metaphysics", "Epistemology", "Ethics", "Logic"], correct: 2 },
+            { q: "The branch of Philosophy that examines the nature of reality and existence is known as:", options: ["Metaphysics", "Philosophy of Law", "Ethics", "Philosophy of Reality"], correct: 0 },
+            { q: "The interaction between philosophy and political science via social and political implications for man and his society is studied as:", options: ["Political Science", "Socio-Political Philosophy", "Social Ethics", "Political Ethics"], correct: 1 },
+            { q: "Philosophy of _____ explores concepts of divinity, existence, and morality, often engaging in dialogue with religious beliefs.", options: ["Religion", "Science", "Law", "Language"], correct: 0 },
+            { q: "Which of the following is an allied branch of philosophy?", options: ["Epistemology", "Metaphysics", "Aesthetics", "Logic"], correct: 2 },
+            // Unit 3 
+            { q: "Which of the following is a value of philosophy?", options: ["Critical thinking", "Financial gain", "Political power", "Social status"], correct: 0 },
+            { q: "The doctrine that actions are right if they are used for the benefit of the majority is called:", options: ["Deontology", "Utilitarianism", "Virtue ethics", "Egoism"], correct: 1 },
+            { q: "An ethical theory that uses rules to distinguish right from wrong is called:", options: ["Utilitarianism", "Deontological", "Virtue ethics", "Situation ethics"], correct: 1 },
+            { q: "Philosophy helps to break down complex ideas into simpler components to better understand their meanings and implications. This is called:", options: ["Critical thinking", "Conceptual Analysis", "Ethical reasoning", "Speculative thinking"], correct: 1 },
+            { q: "Which of the following is NOT listed as a usefulness of philosophy in the document?", options: ["Exploration of existence", "Encouragement of open-mindedness", "Development of argumentation skills", "Financial prosperity"], correct: 3 },
+            { q: "Philosophy can lead to self-discovery, expansion of consciousness, and self-renewal. This statement is:", options: ["True", "False", "Partially true", "Not mentioned"], correct: 0 },
+            { q: "With the help of philosophy, an individual can achieve the following EXCEPT:", options: ["Self-knowledge", "Foresight", "A sense of direction", "Unethical conducts"], correct: 3 },
+            // Module 2 unit 1 
+            { q: "Which philosopher is often credited as the first philosopher in Western tradition?", options: ["Socrates", "Plato", "Thales", "Aristotle"], correct: 2 },
+            { q: "The pre-Socratic philosopher who maintained that the basic constituent of reality is water was:", options: ["Anaximander", "Thales", "Heraclitus", "Parmenides"], correct: 1 },
+            { q: "The pre-Socratic philosopher who propounded that the basic stuff that makes reality is the boundless or Apeiron was:", options: ["Thales", "Anaximander", "Anaximenes", "Pythagoras"], correct: 1 },
+            { q: "According to Heraclitus, the basic stuff that makes reality is:", options: ["Water", "Air", "Fire", "Earth"], correct: 2 },
+            { q: "Parmenides offered that reality is anchored on _____ and that change is an illusion.", options: ["Becoming", "Being", "Nothing", "Motion"], correct: 1 },
+            { q: "The tension between Heraclitus and Parmenides informed the discourse on:", options: ["Appearance and reality", "Good and evil", "Mind and body", "Faith and reason"], correct: 0 },
+            { q: "The Golden Age of Western philosophy is characterised by which three central figures?", options: ["Thales, Anaximander, Anaximenes", "Socrates, Plato, Aristotle", "Descartes, Kant, Hume", "Augustine, Aquinas, Anselm"], correct: 1 },
+            { q: "Plato believed there are two ways to see the world: the world of the senses and:", options: ["The world of reality", "The world of forms", "The world of ideas", "The world of matter"], correct: 1 },
+            { q: "According to Plato, the physical world is always:", options: ["Unchanging", "Changing and full of flux", "Perfect", "Illusory"], correct: 1 },
+            { q: "Who is notable for the emphasis on change as the essence of reality?", options: ["Aristotle", "Parmenides", "Socrates", "Heraclitus"], correct: 3 },
+            { q: "That the world is a product of apeiron was articulated by:", options: ["Anaxagoras", "Anaximander", "Anaximenes", "Anaxarchus"], correct: 1 },
+            { q: "'All men by nature desire to know' is a statement attributed to:", options: ["Plato", "Socrates", "Aristotle", "Thales"], correct: 2 },
+            { q: "The study of being qua being, wisdom, or theology is referred to by Aristotle as:", options: ["Second philosophy", "First philosophy", "Practical philosophy", "Natural philosophy"], correct: 1 },
+            { q: "According to the document, ancient Greek philosophers acknowledged their intellectual debt to:", options: ["The Romans", "The Persians", "Ancient Egypt (Kemet)", "The Babylonians"], correct: 2 },
+            { q: "The Rhind Papyrus of ancient Egypt shows that ancient Africans had been solving fractions for over how many years BC?", options: ["1,000 BC", "2,000 BC", "3,700 BC", "5,000 BC"], correct: 2 },
+            // Unit 2 medieval 
+            { q: "The Medieval period is sometimes referred to as:", options: ["The Golden Age", "The Dark Ages", "The Renaissance", "The Enlightenment"], correct: 1 },
+            { q: "The philosopher who advanced the cosmological arguments to prove the existence of God was:", options: ["St. Augustine", "St. Anselm", "St. Thomas Aquinas", "John Scottus Erigena"], correct: 2 },
+            { q: "According to Aquinas, religious knowledge is possible through two ways:", options: ["Faith and Reason", "Faith and Experience", "Reason and Revelation", "Scripture and Tradition"], correct: 0 },
+            { q: "The Islamic philosopher known as the 'Great Commentator' for his translation of Aristotle was:", options: ["Al-Ghazali", "Al-Kindi", "Ibn Rush'd (Averroes)", "Al-Farabi"], correct: 2 },
+            { q: "Which of these is a scholar in the Medieval Era?", options: ["Kant", "Descartes", "Averroes", "Socrates"], correct: 2 },
+            { q: "The problem of universals was a major discourse in which era?", options: ["Renaissance", "Ancient", "Contemporary", "Medieval"], correct: 3 },
+            { q: "According to Kant, 'Enlightenment is the human being's emergence from his self-incurred:'", options: ["Ignorance", "Minority", "Darkness", "Bondage"], correct: 1 },
+            { q: "The motto of the Enlightenment according to Kant is:", options: ["Cogito ergo sum", "Sapere aude!", "Credo ut intelligam", "De omnibus dubitandum"], correct: 1 },
+            { q: "Which of these movements is influential in the Hellenistic era?", options: ["Materialists", "Idealists", "Stoics", "Orphism"], correct: 2 },
+            { q: "The Renaissance period lasted from the 14th century till the:", options: ["15th century", "16th century", "17th century", "18th century"], correct: 2 },
+            { q: "During the Medieval period, which was supreme?", options: ["The State", "The Church", "The King", "The People"], correct: 1 },
+            // Unit 3 modern 
+            { q: "Who is considered the father of modern philosophy?", options: ["John Locke", "Rene Descartes", "Immanuel Kant", "David Hume"], correct: 1 },
+            { q: "Descartes' famous dictum is:", options: ["'I think, therefore I am'", "'To be is to be perceived'", "'Knowledge is power'", "'The unexamined life is not worth living'"], correct: 0 },
+            { q: "Descartes maintained that reality is a composition of:", options: ["Mind and matter", "Spirit and body", "Reason and emotion", "Form and matter"], correct: 0 },
+            { q: "Descartes called the mind:", options: ["Res extentia", "Res cogitans", "Res extensa", "Res materialis"], correct: 1 },
+            { q: "The theory that states that knowledge comes only or primarily from sensory experience is:", options: ["Rationalism", "Empiricism", "Skepticism", "Idealism"], correct: 1 },
+            { q: "Which of the following is NOT associated with empiricism?", options: ["John Locke", "David Hume", "Rene Descartes", "Thomas Hobbes"], correct: 2 },
+            { q: "Which philosopher is associated with the concept of 'innate ideas'?", options: ["John Locke", "David Hume", "Rene Descartes", "Thomas Reid"], correct: 2 },
+            { q: "Hobbes stands squarely in the tradition of:", options: ["Continental rationalism", "British empiricism", "German idealism", "French existentialism"], correct: 1 },
+            { q: "According to Locke, all our 'ideas' come either from 'sensation' or:", options: ["Reflection", "Intuition", "Revelation", "Reason"], correct: 0 },
+            { q: "The properties of objects that resemble our ideas (spatial and mathematical properties) Locke called:", options: ["Secondary qualities", "Primary qualities", "Essential qualities", "Accidental qualities"], correct: 1 },
+            { q: "What is used to compare and combine new information into the rest of our body of knowledge to acquire a more complete understanding?", options: ["Senses", "Data", "Analysis", "Reason"], correct: 3 },
+            { q: "Pick the odd choice:", options: ["Spinoza", "Hobbes", "Kant", "Hegel"], correct: 3 },
+            // Unit 4 contemporary 
+            { q: "Analytic philosophy thrives on the principle of:", options: ["Logical analysis of concepts and ideas", "Speculative reasoning", "Existential reflection", "Phenomenological description"], correct: 0 },
+            { q: "The method that involves a movement from a general premise to a particular conclusion is called:", options: ["Inductive method", "Deductive method", "Pragmatic method", "Speculative method"], correct: 1 },
+            { q: "The method that involves inferring a general conclusion or hypothesis based on observed instances is called:", options: ["Deductive method", "Inductive method", "Dialectical method", "Phenomenological method"], correct: 1 },
+            { q: "The central thesis of logical positivism concerns:", options: ["The importance of metaphysics", "The repudiation of metaphysics", "The verification of religious claims", "The study of human existence"], correct: 1 },
+            { q: "The principle that ruled that the meaning of a proposition was the mode of its verification is called:", options: ["The Falsification Principle", "The Verification Principle", "The Pragmatic Principle", "The Analytic Principle"], correct: 1 },
+            { q: "Who criticized the two 'dogmas' of empiricism: the analytic-synthetic distinction and reductionism?", options: ["Karl Popper", "W.V.O. Quine", "Bertrand Russell", "Ludwig Wittgenstein"], correct: 1 },
+            { q: "The phenomenological method of philosophising was developed by:", options: ["Jean-Paul Sartre", "Martin Heidegger", "Edmund Husserl", "Maurice Merleau-Ponty"], correct: 2 },
+            { q: "The method that involves two opposing views held up to scrutiny to clarify vague ideas is called:", options: ["Speculative method", "Dialectic method", "Phenomenological method", "Analytic method"], correct: 1 },
+            { q: "The method of philosophy sometimes called the 'Armchair method' is:", options: ["Dialectic method", "Speculative method", "Methodic doubt", "Inductive method"], correct: 1 },
+            { q: "What does the Greek word phainomenon mean?", options: ["Phenomenon", "Physical", "Physicality", "Psychiatric"], correct: 0 },
+            { q: "Pick the odd choice:", options: ["Sartre", "Ponty", "Russell", "Heidegger"], correct: 2 },
+            { q: "Who is NOT a member of logical positivism?", options: ["Ayer", "Quine", "Carnap", "Schlick"], correct: 1 },
+            // Module 3 unit 1 
+            { q: "The concept 'Dasein' used by Martin Heidegger means:", options: ["Being-there", "Being-in-itself", "Being-for-itself", "Being-towards-death"], correct: 0 },
+            { q: "According to Heidegger, which of the following is NOT a presumption about Being?", options: ["Being is the most universal concept", "Being is indefinable", "Being is self-evident", "Being is material"], correct: 3 },
+            { q: "The philosopher who argues that the concept of space and time originates with mankind is:", options: ["Aristotle", "Descartes", "Immanuel Kant", "Heidegger"], correct: 2 },
+            { q: "Kant referred to his idea of space and time as:", options: ["Things in themselves", "Things for themselves", "Things by themselves", "Things of themselves"], correct: 0 },
+            { q: "According to Kant, time and space are:", options: ["Transcendental ideals", "Objective realities", "Illusions", "Physical substances"], correct: 0 },
+            { q: "The cause that has to do with the matter the changing thing is composed of is called:", options: ["Formal cause", "Material cause", "Efficient cause", "Final cause"], correct: 1 },
+            { q: "The cause that is based on the shape, order, or appearance of the thing that changes is called:", options: ["Material cause", "Formal cause", "Efficient cause", "Final cause"], correct: 1 },
+            { q: "The cause that has to do with things different from those which change; the agency of change is called:", options: ["Material cause", "Formal cause", "Efficient cause", "Final cause"], correct: 2 },
+            { q: "The cause that is the reason why a thing changes, meaning its purpose, is called:", options: ["Material cause", "Formal cause", "Efficient cause", "Final cause"], correct: 3 },
+            { q: "The cause that talks about the end to which a thing is made is called:", options: ["Material cause", "Formal cause", "Efficient cause", "Final cause"], correct: 3 },
+            { q: "The cause that discusses that which brought another to life is called:", options: ["Material cause", "Formal cause", "Efficient cause", "Final cause"], correct: 2 },
+            { q: "According to Aristotle, substance has two qualities:", options: ["Necessary and accidental", "Primary and secondary", "Essential and existential", "Physical and metaphysical"], correct: 0 },
+            { q: "According to Spinoza, substance is:", options: ["Matter", "God", "Mind", "Monad"], correct: 1 },
+            { q: "Leibniz referred to the most fundamental component of substance as:", options: ["Atom", "Monad", "Particle", "Element"], correct: 1 },
+            // unit 2 episte
+            { q: "Epistemology is derived from two Greek words: episteme meaning _____ and logos meaning _____.", options: ["Knowledge; theory of", "Truth; study of", "Belief; science of", "Wisdom; explanation of"], correct: 0 },
+            { q: "The view that reason is the primary source of knowledge is known as:", options: ["Empiricism", "Rationalism", "Skepticism", "Intuitionism"], correct: 1 },
+            { q: "The view that experience is the primary source of knowledge is called:", options: ["Rationalism", "Empiricism", "Skepticism", "Intuitionism"], correct: 1 },
+            { q: "The view that intuition is a basic source of knowledge is called:", options: ["Rationalism", "Empiricism", "Skepticism", "Intuitionism"], correct: 3 },
+            { q: "Which of the following is NOT a source of knowledge mentioned in the document?", options: ["Reasoning", "Sense Experience", "Revelation", "Imagination"], correct: 3 },
+            { q: "Scepticism comes from the Greek word skeptikos which means:", options: ["To believe", "To doubt", "To enquire", "To reject"], correct: 2 },
+            // unit 3 ethics 
+            { q: "The term 'consequentialism' is also referred to as:", options: ["Deontological theory", "Teleological theory", "Virtue ethics", "Situational ethics"], correct: 1 },
+            { q: "According to consequentialism, an action is right or wrong because of:", options: ["The intentions of the agent", "The results or consequences", "The character of the agent", "The rules of society"], correct: 1 },
+            { q: "Egoism derives its name from the Latin ego for:", options: ["I", "Self", "Individual", "Person"], correct: 0 },
+            { q: "The two major versions of consequentialism are:", options: ["Egoism and Utilitarianism", "Hedonism and Asceticism", "Rationalism and Empiricism", "Individualism and Collectivism"], correct: 0 },
+            { q: "Deontology is derived from the Greek word deon meaning:", options: ["Right", "Duty", "Rule", "Principle"], correct: 1 },
+            { q: "Another name for deontology is:", options: ["Consequentialism", "Non-consequentialism", "Virtue ethics", "Situation ethics"], correct: 1 },
+            { q: "Virtue ethics is most often associated with which Greek philosopher?", options: ["Plato", "Socrates", "Aristotle", "Epicurus"], correct: 2 },
+            { q: "Virtue ethics emphasises the moral agent's:", options: ["Character and virtues", "Duties and rules", "Consequences of actions", "Pleasure and pain"], correct: 0 },
+            { q: "Which holds that certain behaviours are fundamentally wrong, even if these behaviours bring about greater benefits to society?", options: ["Consequentialism", "Egoism", "Utilitarianism", "Deontology"], correct: 3 },
+            // Module 4 logic 
+            { q: "Who defines logic as the scientific study of fundamental principles of human thought?", options: ["Copi", "Aristotle", "Nancy", "Kahane"], correct: 1 },
+            { q: "Copi defines logic as the study of the methods and principles used in distinguishing:", options: ["Good from bad reasoning", "True from false statements", "Right from wrong actions", "Valid from invalid facts"], correct: 0 },
+            { q: "The act by which the human mind forms the concept of something without affirming or denying anything about it is called:", options: ["Judgment", "Apprehension", "Reasoning", "Argument"], correct: 1 },
+            { q: "The act by which the mind affirms or denies something about something else is called:", options: ["Apprehension", "Judgment", "Reasoning", "Argument"], correct: 1 },
+            { q: "The act by which the mind passes from one, two, or more judgments to a further judgment is called:", options: ["Apprehension", "Judgment", "Reasoning and Argument", "Simple apprehension"], correct: 2 },
+            { q: "Logic is strictly concerned with reasoning and argument more than with:", options: ["Simple apprehension and judgment", "Truth and falsity", "Validity and invalidity", "Premises and conclusions"], correct: 0 },
+            { q: "Who passionately asserts logic as the 'Queen of all disciplines'?", options: ["Copi", "Otakpor", "Kahane", "Aristotle"], correct: 1 },
+            { q: "The branch of logic that deals with knowledge and belief is called:", options: ["Modal logic", "Epistemic logic", "Deontic logic", "Fuzzy logic"], correct: 1 },
+            { q: "The branch of logic that addresses issues related to morality, law, and norms is called:", options: ["Modal logic", "Epistemic logic", "Deontic logic", "Fuzzy logic"], correct: 2 },
+            // Module 5 syllogism 
+            { q: "A syllogism is a form of argument with _____ distinct statements.", options: ["Two", "Three", "Four", "Five"], correct: 1 },
+            { q: "Hypothetical syllogism is a chain of _____ statements.", options: ["Alternative", "Conditional", "Categorical", "Disjunctive"], correct: 1 },
+            { q: "Disjunctive syllogism is also known as:", options: ["Modus Ponens", "Modus Tollens", "Ponendo Tollens", "Tollendo Ponens"], correct: 2 },
+            { q: "A categorical syllogism is a deductively valid argument comprising:", options: ["Two categorical statements", "Three categorical statements", "Four categorical statements", "Five categorical statements"], correct: 1 },
+            { q: "The Major term in a categorical argument represents the _____ of the conclusion.", options: ["Subject", "Predicate", "Middle", "Minor"], correct: 1 },
+            { q: "The Minor term in a categorical argument represents the _____ in the conclusion.", options: ["Subject", "Predicate", "Middle", "Major"], correct: 0 },
+            { q: "An Enthymeme is a form of argument where:", options: ["All premises are stated", "Either the premise(s) or the conclusion is unstated", "The conclusion is always stated", "There are more than three terms"], correct: 1 },
+            // symbolic logic 
+            { q: "The negation sign in symbolic logic is symbolised with:", options: ["(.)", "(v)", "(~)", "(→)"], correct: 2 },
+            { q: "The connective 'and' in symbolic logic is symbolised as:", options: ["(.)", "(v)", "(→)", "(≡)"], correct: 0 },
+            { q: "The connective 'either...or' in symbolic logic is symbolised as:", options: ["(.)", "(v)", "(→)", "(≡)"], correct: 1 },
+            { q: "The connective 'if...then' in symbolic logic is symbolised as:", options: ["(.)", "(v)", "(→/ͻ)", "(≡)"], correct: 2 },
+            { q: "The connective 'if and only if' in symbolic logic is symbolised as:", options: ["(.)", "(v)", "(→)", "(≡/↔)"], correct: 3 },
+            { q: "In a conjunction, the result is True (T) only when:", options: ["Both components are True", "One component is True", "Both components are False", "At least one component is True"], correct: 0 },
+            // Rules of inference 
+            { q: "Modus Ponens is also known as:", options: ["Denying the antecedent", "Affirming the consequent", "Affirming the antecedent", "Denying the consequent"], correct: 2 },
+            { q: "The rule of inference that states: p ͻ q; p; ⸫ q is called:", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 0 },
+            { q: "The rule of inference that states: p ͻ q; ~q; ⸫ ~p is called:", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 1 },
+            { q: "The rule of inference that states: p ͻ q; q ͻ r; ⸫ p ͻ r is called:", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 2 },
+            { q: "The rule of inference that states: p v q; ~p; ⸫ q is called:", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 3 },
+            // Module 6 critical thinking 
+            { q: "The word 'critical' originates from the Greek term kritikos which means:", options: ["Capable of judging or discerning", "Capable of creating", "Capable of doubting", "Capable of reasoning"], correct: 0 },
+            { q: "Critical thinking involves:", options: ["Accepting all information as true", "Questioning, analysing, interpreting, evaluating", "Memorising facts", "Following traditions blindly"], correct: 1 },
+            { q: "Creative thinking is described as:", options: ["Following established rules", "Exploring new ideas and possibilities", "Analysing existing information", "Remembering facts"], correct: 1 },
+            { q: "The type of thinking that focuses on generating a broad array of ideas for a particular problem is called:", options: ["Convergent thinking", "Divergent thinking", "Lateral thinking", "Abstract thinking"], correct: 1 },
+            { q: "The type of thinking that refines and zeroes in on the most practical ideas is called:", options: ["Convergent thinking", "Divergent thinking", "Lateral thinking", "Abstract thinking"], correct: 0 },
+            // Module 7 fallacies 
+            { q: "A fallacy is:", options: ["A valid argument", "An error in reasoning", "A sound argument", "A strong argument"], correct: 1 },
+            { q: "Formal fallacies are also referred to as:", options: ["Pure Fallacies", "Material Fallacies", "Ambiguity Fallacies", "Relevance Fallacies"], correct: 0 },
+            { q: "The fallacy of Affirming the Consequent occurs when there is a breach of the formal rule of:", options: ["Modus Tollens", "Modus Ponens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 1 },
+            { q: "The fallacy of Denying the Antecedent arises when the _____ rule is breached.", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Disjunctive Syllogism"], correct: 1 },
+            { q: "A categorical syllogism falls into the fallacy of four terms if it contains more than:", options: ["Two distinct terms", "Three distinct terms", "Four distinct terms", "Five distinct terms"], correct: 1 },
+            { q: "The Existential Fallacy occurs when the conclusion is a 'particular' proposition and both premises are:", options: ["Particular propositions", "Universal propositions", "Negative propositions", "Affirmative propositions"], correct: 1 },
+            // Unit 2 informal 
+            { q: "Another name for an informal fallacy is:", options: ["Pure Fallacy", "Material Fallacy", "Formal Fallacy", "Structural Fallacy"], correct: 1 },
+            { q: "The fallacy where a word with multiple meanings is used with shifted meaning within the same context is called:", options: ["Amphiboly", "Equivocation", "Composition", "Division"], correct: 1 },
+            { q: "The fallacy where the double meaning is due to syntactic or sentence structure is called:", options: ["Amphiboly", "Equivocation", "Composition", "Division"], correct: 0 },
+            { q: "The fallacy where the characteristic of individual parts is assumed to apply to the whole is called:", options: ["Amphiboly", "Equivocation", "Composition", "Division"], correct: 2 },
+            { q: "The fallacy where the attribute of the whole is applied to the parts is called:", options: ["Amphiboly", "Equivocation", "Composition", "Division"], correct: 3 },
+            { q: "The fallacy of attacking the person is also known as:", options: ["Argumentum ad Populum", "Argumentum ad Hominem", "Argumentum ad Baculum", "Argumentum ad Misericordiam"], correct: 1 },
+            { q: "The fallacy of Appeal to Force is known as:", options: ["Argumentum ad Populum", "Argumentum ad Hominem", "Argumentum ad Baculum", "Argumentum ad Misericordiam"], correct: 2 },
+            { q: "The fallacy of Appeal to Popular Feeling is known as:", options: ["Argumentum ad Populum", "Argumentum ad Hominem", "Argumentum ad Baculum", "Argumentum ad Misericordiam"], correct: 0 },
+            { q: "The fallacy of Appeal to Pity is known as:", options: ["Argumentum ad Populum", "Argumentum ad Hominem", "Argumentum ad Baculum", "Argumentum ad Misericordiam"], correct: 3 },
+            // Module 8 ethics 
+            { q: "Ethics derives its English form from the Greek ethika, a variation of ethos which means:", options: ["Knowledge", "Character or customs", "Wisdom", "Virtue"], correct: 1 },
+            { q: "The word morality derives its form from the Latin word:", options: ["Moral", "Moralis", "Mores", "Mos"], correct: 1 },
+            { q: "According to Hobbes, moral philosophy is 'science of _____'.", options: ["Knowledge and wisdom", "Virtue and vice", "Right and wrong", "Good and evil"], correct: 1 },
+            { q: "The branch of ethics concerned with the analysis or clarification and meaning of ethical terms is called:", options: ["Normative Ethics", "Applied Ethics", "Meta-Ethics", "Practical Ethics"], correct: 2 },
+            { q: "The branch of ethics concerned with norms, standards, or principles by which human actions are judged is called:", options: ["Meta-Ethics", "Normative Ethics", "Applied Ethics", "Descriptive Ethics"], correct: 1 },
+            // Unit 2 ethical theories 
+            { q: "According to utilitarianism, the morally right action is the action that produces:", options: ["The best result", "The least harm", "The most rules followed", "The most virtues"], correct: 0 },
+            { q: "The Classical Utilitarians, Jeremy Bentham and John Stuart Mill, identified the good with:", options: ["Virtue", "Duty", "Pleasure", "Knowledge"], correct: 2 },
+            { q: "Bentham famously held that humans were ruled by two sovereign masters:", options: ["Good and evil", "Right and wrong", "Pleasure and pain", "Duty and consequence"], correct: 2 },
+            { q: "The principle that actions are right if they promote happiness and wrong if they tend to cause unhappiness is called:", options: ["The Categorical Imperative", "The Principle of Utility", "The Golden Mean", "The Principle of Charity"], correct: 1 },
+            { q: "According to Kant, the source of moral justification is:", options: ["The Principle of Utility", "The Golden Mean", "The Categorical Imperative", "The Principle of Charity"], correct: 2 },
+            { q: "An imperative is said to be either:", options: ["Hypothetical or categorical", "Universal or particular", "Theoretical or practical", "Formal or informal"], correct: 0 },
+            { q: "Kant's categorical imperative asks whether we can 'universalize' our actions, meaning:", options: ["Whether others would act following the same rule", "Whether the action benefits the majority", "Whether the action is legal", "Whether the action is common"], correct: 0 },
+            { q: "For Aristotle, the man who has fully realized himself must have been able to master the two extremes of life. This is called:", options: ["The Categorical Imperative", "The Principle of Utility", "The Golden Mean", "The Doctrine of the Mean"], correct: 2 },
+            { q: "The Stoics thought that all forms of suffering were caused by:", options: ["Irrational value judgments", "Physical pain", "Lack of virtue", "External circumstances"], correct: 0 },
+            // Module 9 
+            { q: "According to Heywood, politics is the activity through which people make, preserve, and amend:", options: ["The general rules under which they live", "Their personal beliefs", "Their economic systems", "Their religious practices"], correct: 0 },
+            { q: "Political philosophy focuses on the principles and theories by which a state is:", options: ["Governed", "Created", "Destroyed", "Judged"], correct: 0 },
+            { q: "According to Raphael, political philosophy is concerned with beliefs or principles about what is right or good for:", options: ["The individual only", "Man and society", "The state only", "The ruling class"], correct: 1 },
+            { q: "Which philosopher argued that legitimate authority stems from the consent of the governed?", options: ["Thomas Hobbes", "John Locke", "Jean-Jacques Rousseau", "Karl Marx"], correct: 1 },
+            { q: "Which philosopher argued that the state must have absolute authority to prevent societal chaos?", options: ["Thomas Hobbes", "John Locke", "Jean-Jacques Rousseau", "John Rawls"], correct: 0 },
+            { q: "According to Rawls, justice is about:", options: ["Harmony within society", "Ensuring fairness and equal opportunities", "The general will of the people", "The preservation of power"], correct: 1 },
+            { q: "Weber identified three types of legitimate authority: traditional, charismatic, and:", options: ["Legal-rational", "Democratic", "Authoritarian", "Constitutional"], correct: 0 },
+            { q: "The state is the instrument with which man uses to actualise his:", options: ["Full potential", "Wealth", "Power", "Religion"], correct: 0 },
+            // unit 2 human conduct 
+            { q: "According to Kant, actions are morally right when they are performed out of:", options: ["Self-interest", "Duty", "Desire", "Consequence"], correct: 1 },
+            { q: "According to Mill, actions are right in proportion as they tend to promote:", options: ["Duty", "Virtue", "Happiness", "Justice"], correct: 2 },
+            { q: "According to Aristotle, virtue is a state of character concerned with choice, lying in:", options: ["The extreme", "The mean", "The law", "The consequence"], correct: 1 },
+            { q: "Virtue ethics focuses on:", options: ["Rules and consequences", "The character of the moral agent", "The greatest happiness", "Universal moral laws"], correct: 1 },
+            // religion 
+            { q: "According to Paul Tillich, religion is 'the state of being grasped by an _____.'", options: ["Ultimate concern", "Absolute truth", "Divine presence", "Eternal purpose"], correct: 0 },
+            { q: "In the Medieval era, _____ became the guiding maxim: 'I believe in order to understand.'", options: ["Cogito ergo sum", "Sapere aude", "Credo ut intelligam", "De omnibus dubitandum"], correct: 2 },
+            { q: "The ontological argument, which seeks to prove God's existence through reason alone, was proposed by:", options: ["Thomas Aquinas", "Anselm of Canterbury", "David Hume", "Immanuel Kant"], correct: 1 },
+            { q: "The cosmological argument posits that everything in existence must have a:", options: ["Purpose", "Cause", "Form", "Beginning"], correct: 1 },
+            { q: "The problem of evil questions how a benevolent and omnipotent God can permit:", options: ["Suffering", "Happiness", "Virtue", "Love"], correct: 0 },
+            // values 
+            { q: "The branch of philosophy dedicated to the study of values is called:", options: ["Epistemology", "Metaphysics", "Axiology", "Logic"], correct: 2 },
+            { q: "Axiology encompasses both ethics and:", options: ["Aesthetics", "Epistemology", "Metaphysics", "Logic"], correct: 0 },
+            { q: "According to John Dewey, 'values are not fixed or universal but arise from:", options: ["Divine revelation", "Human experiences and cultural contexts", "Logical reasoning", "Natural law"], correct: 1 },
+            // character 
+            { q: "The term 'character' is taken from the Greek root 'charakter' which means:", options: ["A mark or an engraving", "A virtue", "A habit", "A quality"], correct: 0 },
+            { q: "According to Elmubarok, character building is a process of carving or sculpting:", options: ["The body", "The soul", "The mind", "The community"], correct: 1 },
+            { q: "The term hexis refers to:", options: ["A state of character", "A habit", "A virtue", "A disposition"], correct: 0 },
+            { q: "According to Aristotle, virtue is the average, or 'mean', between:", options: ["Good and evil", "Excess and deficiency", "Right and wrong", "Duty and consequence"], correct: 1 },
+            { q: "For Aristotle, the process of habituation leads to actions that are ultimately:", options: ["End-directed", "Rule-based", "Consequence-oriented", "Virtuous"], correct: 0 },
+            { q: "Plato divided the soul into three parts: the rational part, the spirited part, and the:", options: ["Appetitive part", "Emotional part", "Moral part", "Physical part"], correct: 0 },
+        ];
+
+        // ==========  STATE  ==========
+        let currentIndex = 0;
+        const total = questions.length;
+        const userAnswers = new Array(total).fill(null); // store selected option index
+        const checkedStatus = new Array(total).fill(false); // whether answer checked
+
+        let correctCount = 0;
+        let timerInterval = null;
+        let secondsLeft = 50 * 60; // 50 minutes
+        const timerElement = document.getElementById('timerDisplay');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackArea = document.getElementById('feedbackArea');
+        const fbIcon = document.getElementById('fbIcon');
+        const fbMessage = document.getElementById('fbMessage');
+        const qCounter = document.getElementById('qCounter');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const checkBtn = document.getElementById('checkAnswerBtn');
+        const submitBtn = document.getElementById('submitQuizBtn');
+        const progressPercent = document.getElementById('progressPercent');
+
+        // helper: update score count
+        function updateScoreDisplay() {
+            correctCount = 0;
+            for (let i = 0; i < total; i++) {
+                if (checkedStatus[i] && userAnswers[i] === questions[i].correct) {
+                    correctCount++;
+                }
+            }
+            scoreDisplay.textContent = ` ${correctCount} correct`;
+            const pct = Math.round((correctCount / total) * 100);
+            progressPercent.textContent = `${pct}%`;
+        }
+
+        // render current question
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            questionText.textContent = `${currentIndex+1}. ${q.q}`;
+            // build options
+            optionsContainer.innerHTML = '';
+            const selectedVal = userAnswers[currentIndex];
+            q.options.forEach((opt, idx) => {
+                const label = document.createElement('label');
+                label.className = 'option-item';
+                if (selectedVal === idx) label.classList.add('selected');
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'question';
+                radio.value = idx;
+                if (selectedVal === idx) radio.checked = true;
+
+                const span = document.createElement('span');
+                span.className = 'option-label';
+                span.textContent = `${String.fromCharCode(65+idx)}. ${opt}`;
+
+                label.appendChild(radio);
+                label.appendChild(span);
+                optionsContainer.appendChild(label);
+
+                radio.addEventListener('change', function(e) {
+                    // unselect others
+                    document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+                    label.classList.add('selected');
+                    userAnswers[currentIndex] = parseInt(e.target.value);
+                    // if already checked, reset feedback and hide? keep as is
+                    if (checkedStatus[currentIndex]) {
+                        // re-evaluate? we keep status, but we can clear feedback if user changes
+                        // we'll hide feedback and reset checked status? better to allow re-check
+                        checkedStatus[currentIndex] = false;
+                        feedbackArea.className = 'feedback';
+                        feedbackArea.style.display = 'none';
+                    }
+                    // enable next/prev
+                    updateButtons();
+                });
+            });
+
+            // feedback display
+            const checked = checkedStatus[currentIndex];
+            if (checked && userAnswers[currentIndex] !== null) {
+                const isCorrect = (userAnswers[currentIndex] === q.correct);
+                feedbackArea.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+                feedbackArea.style.display = 'flex';
+                fbIcon.textContent = isCorrect ? '' : '';
+                fbMessage.textContent = isCorrect ? `Correct! The answer is ${String.fromCharCode(65+q.correct)}.` : `Wrong. Correct answer is ${String.fromCharCode(65+q.correct)}.`;
+            } else {
+                feedbackArea.className = 'feedback';
+                feedbackArea.style.display = 'none';
+            }
+
+            qCounter.textContent = `${currentIndex+1} / ${total}`;
+            updateButtons();
+            updateScoreDisplay();
+
+            // scroll to top of question
+            document.querySelector('.question-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = (currentIndex === 0);
+            nextBtn.disabled = (currentIndex === total - 1);
+        }
+
+        // check answer for current question
+        function checkCurrentAnswer() {
+            const selected = userAnswers[currentIndex];
+            if (selected === null) {
+                alert('Please select an option first.');
+                return;
+            }
+            const q = questions[currentIndex];
+            const isCorrect = (selected === q.correct);
+            checkedStatus[currentIndex] = true;
+            // show feedback
+            feedbackArea.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackArea.style.display = 'flex';
+            fbIcon.textContent = isCorrect ? '' : '';
+            fbMessage.textContent = isCorrect ? `Correct! The answer is ${String.fromCharCode(65+q.correct)}.` : `Wrong. Correct answer is ${String.fromCharCode(65+q.correct)}.`;
+            updateScoreDisplay();
+        }
+
+        // navigation
+        function goTo(index) {
+            if (index < 0 || index >= total) return;
+            currentIndex = index;
+            renderQuestion();
+        }
+
+        // timer
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = '00:00';
+                    alert('⏰ Time is up! Your answers will be submitted.');
+                    submitQuiz();
+                    return;
+                }
+                const mins = Math.floor(secondsLeft / 60);
+                const secs = secondsLeft % 60;
+                timerElement.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+            }, 1000);
+        }
+
+        // submit quiz
+        function submitQuiz() {
+            // check all unanswered? show warning
+            let unanswered = 0;
+            for (let i = 0; i < total; i++) {
+                if (userAnswers[i] === null) unanswered++;
+            }
+            if (unanswered > 0) {
+                if (!confirm(`You have ${unanswered} unanswered question(s). Do you still want to submit?`)) {
+                    return;
+                }
+            }
+            // calculate final score
+            let finalCorrect = 0;
+            for (let i = 0; i < total; i++) {
+                if (userAnswers[i] !== null && userAnswers[i] === questions[i].correct) {
+                    finalCorrect++;
+                }
+            }
+            const pct = Math.round((finalCorrect / total) * 100);
+            alert(` Quiz finished!\nCorrect: ${finalCorrect} / ${total} (${pct}%)\n\n❤️ Built by Ibn Wakeeel · 09125164557`);
+            if (timerInterval) clearInterval(timerInterval);
+            // disable further interaction? optional
+            // we freeze UI but let them review
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+            checkBtn.disabled = true;
+            submitBtn.disabled = true;
+            // show final score on screen
+            scoreDisplay.textContent = `${finalCorrect} correct (FINISHED)`;
+            progressPercent.textContent = `${pct}%`;
+        }
+
+        // event listeners
+        prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+        nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+        checkBtn.addEventListener('click', checkCurrentAnswer);
+        submitBtn.addEventListener('click', submitQuiz);
+
+        // keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentIndex < total - 1) goTo(currentIndex + 1);
+            if (e.key === 'ArrowLeft' && currentIndex > 0) goTo(currentIndex - 1);
+            if (e.key === 'Enter') checkCurrentAnswer();
+        });
+
+        // init
+        renderQuestion();
+        startTimer();
+        updateScoreDisplay();
+    })();
+</script>
+</body>
+</html>
